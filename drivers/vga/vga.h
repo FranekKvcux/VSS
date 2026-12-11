@@ -75,6 +75,11 @@ void vga_println(const char *str) {
 	vga_putchar('\n', MAKE_COLOR(WHITE, BLACK));
 }
 
+void vga_println_color(const char *str, unsigned char color) {
+	vga_print_color(str, color);
+	vga_putchar('\n', color);
+}
+
 void vga_draw_cursor(unsigned char color) {
 	vga_putchar('_', color);
 }
