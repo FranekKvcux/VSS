@@ -29,7 +29,7 @@ int cursor_y = 0;
 
 void vga_putchar_at(char c, int x, int y, unsigned char color) {
     unsigned short *VGA = (unsigned short *)VGA_ADDRES;	
-	VGA[y * VGA_HEIGHT + x] = (unsigned char)c | ((unsigned char)color << 8);
+	VGA[y * VGA_WIDTH + x] = (unsigned char)c | ((unsigned char)color << 8);
 }
 
 void vga_clear(unsigned char color) {
