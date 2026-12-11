@@ -24,12 +24,12 @@ static inline uint8_t kb_inb(uint16_t port) {
 	return result;
 }
 
-char kb_getchar() {
-	unsigned char status = kb_inb(KEYBOARD_STATUS_PORT);
+char kb_getchar() {	
 	while (1) {
+		unsigned char status = kb_inb(KEYBOARD_STATUS_PORT);
 		if (!(status & 0x01)) continue;
 	
-		unsigned char scancode = kb_inb(KEYBOARD_STATUS_PORT);
+		unsigned char scancode = kb_inb(KEYBOARD_DATA_PORT);
 
 		if (scancode >= sizeof(scancode_map)) continue;
 		if (scancode & 0x80) continue;

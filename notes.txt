@@ -1,0 +1,1 @@
+1. Fix a mstrcmp function in kernel.c

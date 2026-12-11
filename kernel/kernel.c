@@ -9,6 +9,15 @@
 #define ERROR MAKE_COLOR(RED, BG)
 #define INFO  MAKE_COLOR(LIGHT_GREEN, BG)
 
+int mstrcmp(char *s1, char *s2) {
+	while (*s1 != '\0' && (*s1 == *s2)) {
+	        s1++;
+	        s2++;
+	}
+	    
+	return !  *(const unsigned char *)s1 - *(const unsigned char *)s2;
+}
+
 void uint32_to_str(uint32_t num, char *buf) {
     char temp[10]; 
     int i = 0;
@@ -64,14 +73,26 @@ void kernel_main(void)
 	vga_println_color(" mHz", INFO);
 	
 	char key_buffer;
+
+	int new_line_terminal = 1;
+
+	if (mstrcmp("apple", "abple")) {
+		vga_print("True");
+	} else {
+		vga_print("False");
+	}
 	
     while (1) {
-		vga_print_color("VSS >>> ", BASIC);
-    	vga_draw_cursor(BASIC);
+    	if (new_line_terminal) {
+			vga_print_color("\nVSS >>> ", BASIC);
+			new_line_terminal = 0;
+		}
     	
     	key_buffer = kb_getchar();
+    	if (key_buffer == '\n') {
+    		new_line_terminal = 1;
+    		continue;
+    	}
     	vga_putchar(key_buffer, BASIC);
-
-    	vga_clear_cursor(BASIC);
     }
 }
