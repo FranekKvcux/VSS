@@ -138,19 +138,37 @@ void kernel_main(void)
 		}
 
 		// typing logic
+ 		char c = kb_getchar();
+ 		
     	
-    	buffer[i_buffer] = kb_getchar();
-    	if (buffer[i_buffer] == '\n') {
+    	if (c == '\n') {
+    		buffer[i_buffer] = '\0';
     		new_line_terminal = 1;
     		continue;
-    	} else if (buffer[i_buffer] == '\b' && i_buffer > 0) {
-    		i_buffer--;
-    		buffer[i_buffer] = 0;
-    		cursor_x--;
-    		vga_putchar_at(' ', cursor_x, cursor_y, BASIC);
-			continue;
+    	} 
+
+    	if (c == '\b') {
+    		if (i_buffer > 0) {
+    			i_buffer--;
+    			buffer[i_buffer] = '\0';
+
+    			if (cursor_x == 0) {
+    				cursor_x = VGA_WIDTH;
+    				cursor_y = cursor_y ? VGA_HEIGHT - 1 : cursor_y - 1;
+    			} else {
+    				cursor_x--;
+    			}
+
+    			vga_putchar_at(' ', cursor_x, cursor_y, BASIC);
+    		}
+    		continue;
     	}
-    	vga_putchar(buffer[i_buffer], BASIC);
-    	i_buffer++;
+
+    	if (i_buffer >= sizeof(buffer) - 1) {
+    		continue;
+    	}
+    	
+    	buffer[i_buffer++] = c;
+    	vga_putchar(c, BASIC);
     }
 }

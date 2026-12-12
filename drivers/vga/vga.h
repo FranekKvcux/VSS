@@ -27,6 +27,19 @@
 int cursor_x = 0;
 int cursor_y = 0;
 
+static inline void vga_outb(unsigned short port, unsigned char value) {
+	asm volatile("outb %0, %1" : : "a"(value), "Nd"(port));
+}
+
+void vga_update_cursor(void) {
+	unsigned short pos = cursor_y * VGA_WIDTH + cursor_x;
+
+	vga_outb(0x3D4, 0x0F);
+	vga_outb(0x3D5, pos & 0xFF);
+	vga_outb(0x3D4, 0xE);
+	vga_outb(0x3D5, pos >> 8);
+}
+
 void vga_putchar_at(char c, int x, int y, unsigned char color) {
     unsigned short *VGA = (unsigned short *)VGA_ADDRES;	
 	VGA[y * VGA_WIDTH + x] = (unsigned char)c | ((unsigned char)color << 8);
@@ -38,6 +51,7 @@ void vga_clear(unsigned char color) {
 	for (int i = 0; i <= VGA_HEIGHT * VGA_WIDTH; i++) {
 		VGA[i] = blank;
 	}
+	vga_update_cursor();
 	cursor_x = 0;
 	cursor_y = 0;
 }
@@ -58,6 +72,8 @@ void vga_putchar(char c, unsigned char color) {
 	if (cursor_y >= VGA_HEIGHT) {
 		cursor_y = 0;
 	}
+
+	vga_update_cursor();
 }
 
 void vga_print_color(const char *str, unsigned char color) {
@@ -78,14 +94,6 @@ void vga_println(const char *str) {
 void vga_println_color(const char *str, unsigned char color) {
 	vga_print_color(str, color);
 	vga_putchar('\n', color);
-}
-
-void vga_draw_cursor(unsigned char color) {
-	vga_putchar('_', color);
-}
-
-void vga_clear_cursor(unsigned char color) {
-	vga_putchar(' ', color);
 }
 
 #endif
