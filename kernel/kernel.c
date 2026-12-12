@@ -84,10 +84,13 @@ void kernel_main(void)
 	int i_buffer = 0;
 	
     while (1) {
+		// terminal (command line) logic
     	if (new_line_terminal) {
+			// hello (debug)
 			if (mstrncmp(buffer, "hello", 5)) {
 				vga_print("\nHello World!");
-				
+			
+			// cpuinfo
 			} else if (mstrncmp(buffer, "cpuinfo", 7)) {
 				vga_print("\n CPU Company:      ");
 				vga_println_color(cpu_vendor(), INFO);
@@ -103,7 +106,8 @@ void kernel_main(void)
 				vga_print(" Bus clock speed:  ");
 				vga_print_color(freq_bus, INFO);
 				vga_print_color(" mHz", INFO);
-				
+			
+			// shutdown
 			} else if (mstrncmp(buffer, "shutdown", 8)) {
 				vga_println_color("Shutting down VSS...", BASIC);
 				asm volatile(
@@ -112,11 +116,16 @@ void kernel_main(void)
 					: "a"((uint16_t)0x2000),
 					  "Nd"((uint16_t)0x604)
 				);
-						
+			
+			// clear
 			} else if (mstrncmp(buffer, "clear", 5)) {
 				vga_clear(BASIC);
+			
+			// when user only presses enter ('\n')
 			} else if (mstrcmp(buffer, "")) {
 				// empty
+
+			// error handler
 			} else {
 				vga_print_color("\nERROR: Unknown command", ERROR);
 			}
@@ -128,13 +137,13 @@ void kernel_main(void)
 			mmemset(buffer, 0, sizeof(buffer));
 		}
 
-
+		// typing logic
     	
     	buffer[i_buffer] = kb_getchar();
     	if (buffer[i_buffer] == '\n') {
     		new_line_terminal = 1;
     		continue;
-    	} else if (buffer[i_buffer] == '\b' && i_buffer >= 0) {
+    	} else if (buffer[i_buffer] == '\b' && i_buffer > 0) {
     		i_buffer--;
     		buffer[i_buffer] = 0;
     		cursor_x--;
