@@ -2,20 +2,41 @@
 #include "/home/franek/VSS/drivers/vga/vga.h"
 #include "/home/franek/VSS/drivers/keyboard/keyboard.h"
 
-#define BG    BLACK
+#define BG     BLACK
 
-#define BASIC MAKE_COLOR(WHITE, BG)
-#define VSS   MAKE_COLOR(LIGHT_CYAN, BG)
-#define ERROR MAKE_COLOR(RED, BG)
-#define INFO  MAKE_COLOR(LIGHT_GREEN, BG)
+#define BASIC  MAKE_COLOR(WHITE, BG)
+#define VSS    MAKE_COLOR(LIGHT_CYAN, BG)
+#define ERROR  MAKE_COLOR(RED, BG)
+#define INFO   MAKE_COLOR(LIGHT_GREEN, BG)
+#define PROMPT MAKE_COLOR(YELLOW, BG)
 
 int mstrcmp(char *s1, char *s2) {
-	while (*s1 != '\0' && (*s1 == *s2)) {
-	        s1++;
-	        s2++;
+	int i = 0;
+	if (sizeof(s1) != sizeof(s2)) return 0;
+	while (1) {
+		if (s1[i] != s2[i]) return 0;
+		if (s1[i] == '\0') break;
 	}
-	    
-	return !  *(const unsigned char *)s1 - *(const unsigned char *)s2;
+	return 1;
+}
+
+int mstrncmp(char *s1, char *s2, int n) {
+	int i = 0;
+	while (1) {
+		if (s1[i] != s2[i]) return 0;
+		if (i == n-1) {
+			return 1;
+		}
+
+		i++;
+	}
+	return 1;
+}
+
+void mmemset(char *buffer, char c, int size) {
+	for (int i = 0; i != size; i++) {
+		buffer[i] = c;
+	}
 }
 
 void uint32_to_str(uint32_t num, char *buf) {
@@ -46,7 +67,7 @@ void kernel_main(void)
 	char freq_max[12];
 	char freq_base[12]; 
 	char freq_bus[12];
-
+	
 	CpuFrequency freq = cpu_frequency();
 
 	uint32_to_str(freq.max_mhz, freq_max);
@@ -56,43 +77,71 @@ void kernel_main(void)
 	vga_clear(BASIC);
 
 	vga_print_color("Welcome to VSS!\n", VSS);
-
-	vga_print(" CPU Company:      ");
-	vga_println_color(cpu_vendor(), INFO);
 	
-	vga_print(" Max clock speed:  ");
-	vga_print_color(freq_max, INFO);
-	vga_println_color(" mHz", INFO);
-
-	vga_print(" Base clock speed: ");
-	vga_print_color(freq_base, INFO);
-	vga_println_color(" mHz", INFO);
-
-	vga_print(" Bus clock speed:  ");
-	vga_print_color(freq_bus, INFO);
-	vga_println_color(" mHz", INFO);
-	
-	char key_buffer;
+	char buffer[256];
 
 	int new_line_terminal = 1;
-
-	if (mstrcmp("apple", "abple")) {
-		vga_print("True");
-	} else {
-		vga_print("False");
-	}
+	int i_buffer = 0;
 	
     while (1) {
     	if (new_line_terminal) {
-			vga_print_color("\nVSS >>> ", BASIC);
+			if (mstrncmp(buffer, "hello", 5)) {
+				vga_print("\nHello World!");
+				
+			} else if (mstrncmp(buffer, "cpuinfo", 7)) {
+				vga_print("\n CPU Company:      ");
+				vga_println_color(cpu_vendor(), INFO);
+	
+				vga_print(" Max clock speed:  ");
+				vga_print_color(freq_max, INFO);
+				vga_println_color(" mHz", INFO);
+
+				vga_print(" Base clock speed: ");
+				vga_print_color(freq_base, INFO);
+				vga_println_color(" mHz", INFO);
+
+				vga_print(" Bus clock speed:  ");
+				vga_print_color(freq_bus, INFO);
+				vga_print_color(" mHz", INFO);
+				
+			} else if (mstrncmp(buffer, "shutdown", 8)) {
+				vga_println_color("Shutting down VSS...", BASIC);
+				asm volatile(
+					"outw %0, %1"
+					:
+					: "a"((uint16_t)0x2000),
+					  "Nd"((uint16_t)0x604)
+				);
+						
+			} else if (mstrncmp(buffer, "clear", 5)) {
+				vga_clear(BASIC);
+			} else if (mstrcmp(buffer, "")) {
+				// empty
+			} else {
+				vga_print_color("\nERROR: Unknown command", ERROR);
+			}
+
+			
+			vga_print_color("\nVSS >>>", PROMPT);
 			new_line_terminal = 0;
+			i_buffer = 0;
+			mmemset(buffer, 0, sizeof(buffer));
 		}
+
+
     	
-    	key_buffer = kb_getchar();
-    	if (key_buffer == '\n') {
+    	buffer[i_buffer] = kb_getchar();
+    	if (buffer[i_buffer] == '\n') {
     		new_line_terminal = 1;
     		continue;
+    	} else if (buffer[i_buffer] == '\b' && i_buffer >= 0) {
+    		i_buffer--;
+    		buffer[i_buffer] = 0;
+    		cursor_x--;
+    		vga_putchar_at(' ', cursor_x, cursor_y, BASIC);
+			continue;
     	}
-    	vga_putchar(key_buffer, BASIC);
+    	vga_putchar(buffer[i_buffer], BASIC);
+    	i_buffer++;
     }
 }
