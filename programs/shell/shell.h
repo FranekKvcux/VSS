@@ -96,25 +96,25 @@ void shell_start() {
  		char c = kb_getchar();
  		
 
-		if (c == '\x0') {
+		if (c == KEY_NONE) {
 			continue;
 		}
 
-		if (c == '\x1') {
+		if (c == KEY_UP) {
 			continue;
 		}
 
-		if (c == '\x2') {
+		if (c == KEY_DOWN) {
 			continue;
 		}
 
-		if (c == '\x3') {
+		if (c == KEY_RIGHT) {
 			cursor_x++;
 			i_buffer++;
 			continue;
 		}
 
-		if (c == '\x4') {
+		if (c == KEY_RIGHT) {
 			cursor_x--;
 			i_buffer--;
 			continue;
