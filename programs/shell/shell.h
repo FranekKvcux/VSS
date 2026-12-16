@@ -95,6 +95,30 @@ void shell_start() {
 		// typing logic
  		char c = kb_getchar();
  		
+
+		if (c == '\x0') {
+			continue;
+		}
+
+		if (c == '\x1') {
+			continue;
+		}
+
+		if (c == '\x2') {
+			continue;
+		}
+
+		if (c == '\x3') {
+			cursor_x++;
+			i_buffer++;
+			continue;
+		}
+
+		if (c == '\x4') {
+			cursor_x--;
+			i_buffer--;
+			continue;
+		}
     	
     	if (c == '\n') {
     		buffer[i_buffer] = '\0';
