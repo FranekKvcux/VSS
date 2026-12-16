@@ -1,7 +1,7 @@
 #ifndef CPU_H
 #define CPU_H
 
-#include "/home/franek/VSS/drivers/stdint/stdint.h"
+#include "/home/franek/VSS/drivers/std/stdint.h"
 
 void cpuid(
 	uint32_t code,

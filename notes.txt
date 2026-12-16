@@ -7,3 +7,4 @@
    - GPU name
    - RAM capacity    & usage
    - storage capacity & usage
+5. Fix a new line backspace problem.

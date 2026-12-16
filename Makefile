@@ -44,3 +44,7 @@ run: iso
 
 clean:
 	rm -rf $(BUILD)
+
+all:
+	make clean
+	make run
