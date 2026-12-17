@@ -9,3 +9,4 @@
    - storage capacity & usage
 5. Fix a new line backspace problem.
 6. Add a frame buffer for shell so it can be scrollable or something like that
+7. Some ideas: PC Speaker, RTC
