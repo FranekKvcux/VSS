@@ -6,6 +6,8 @@
 #include "/home/franek/VSS/drivers/keyboard/keyboard.h"
 #include "/home/franek/VSS/programs/shell/shell.h"
 #include "/home/franek/VSS/drivers/sys/sys.h"
+#include "/home/franek/VSS/drivers/rtc/rtc.h"
+#include "/home/franek/VSS/drivers/std/othstd.h"
 
 #include "/home/franek/VSS/drivers/color.h"
 
@@ -34,6 +36,34 @@ void menu_print_hardware() {
 	vga_print_color("\n[ESC] Return", BASIC);
 }
 
+void menu_print_time() {
+	RTC_time RTC;
+
+	rtc_read(&RTC);
+
+	char hour[2];
+	char minute[2];
+	char day[2];
+	char month[2];
+	char year[2];
+	
+	uint32_to_str(RTC.hour, hour);
+	uint32_to_str(RTC.minute, minute);
+	uint32_to_str(RTC.day, day);
+	uint32_to_str(RTC.month, month);
+	uint32_to_str(RTC.year, year);
+
+	vga_print_color(hour, BASIC);
+	vga_putchar(':', BASIC);
+	vga_println_color(minute, BASIC);
+
+	vga_print_color(day, BASIC);
+	vga_putchar('.', BASIC);
+	vga_print_color(month, BASIC);
+	vga_putchar('.', BASIC);
+	vga_println_color(year, BASIC);
+}
+
 void menu_if_selected_print(unsigned int n, char *str, unsigned int selected) {
 	if (selected == n) {
 		vga_print_color("> ", INV_BASIC);
@@ -49,6 +79,7 @@ void menu_start() {
 	
 	int menu_on = 1;
 	int hardware_on = 0;
+	int time_on = 0;
 
 	char c = 0;
 	
@@ -61,7 +92,8 @@ void menu_start() {
 			
 			menu_if_selected_print(0, "SHELL", selected);
 			menu_if_selected_print(1, "HARDWARE", selected);
-			menu_if_selected_print(2, "POWEROFF", selected);
+			menu_if_selected_print(2, "TIME", selected);
+			menu_if_selected_print(3, "POWEROFF", selected);
 
 			c = kb_getchar();
 			
@@ -87,6 +119,12 @@ void menu_start() {
 					menu_on = 0;
 					hardware_on = 1;
 				}
+				if (selected == 2) {					// TIME
+					menu_print_time();
+					menu_on = 0;
+					time_on = 1;
+				}
+				
 				if (selected == COUNT_OPTIONS - 1) {		// POWEROFF
 					sys_poweroff();
 				}
@@ -96,6 +134,10 @@ void menu_start() {
 		if (hardware_on && c == KEY_ESC) {
 			menu_on = 1;
 			hardware_on = 0;
+		}
+		if (hardware_on && c == KEY_ESC) {
+			menu_on = 1;
+			time_on = 0;
 		}
 	}
 }
