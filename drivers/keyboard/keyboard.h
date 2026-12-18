@@ -24,6 +24,39 @@ static inline uint8_t kb_inb(uint16_t port) {
 	return result;
 }
 
+#define KEY_NONE 	0x0
+#define KEY_UP		'\x1'
+#define KEY_DOWN	'\x2'
+#define KEY_RIGHT	'\x3'
+#define KEY_LEFT	'\x4'
+
+int key_extended = 0;
+char c;
+
+char kb_get_extendet(unsigned char scancode, int *extendet) {
+	if (scancode == 0x48) {				// UP
+		*extendet = 0;
+		return KEY_UP;
+	}
+	else if (scancode == 0x50) {		// DOWN
+		*extendet = 0;
+		return KEY_DOWN;
+	}
+	else if (scancode == 0x4D) {		// RIGHT
+		*extendet = 0;
+		return KEY_RIGHT;
+	}
+	else if (scancode == 0x4B) {		// LEFT
+		*extendet = 0;
+		return KEY_LEFT;
+	} else {
+		*extendet = 0;
+		return KEY_NONE;
+	}
+}
+
+int extendet = 0;
+
 char kb_getchar() {	
 	while (1) {
 		unsigned char status = kb_inb(KEYBOARD_STATUS_PORT);
@@ -31,11 +64,19 @@ char kb_getchar() {
 	
 		unsigned char scancode = kb_inb(KEYBOARD_DATA_PORT);
 
+		if (extendet) {
+			return kb_get_extendet(scancode, &extendet);
+		}
+
+		if (scancode == 0xE0) {
+			extendet = 1;
+		}
+		
 		if (scancode >= sizeof(scancode_map)) continue;
 		if (scancode & 0x80) continue;
 		if (scancode == 0) continue;
 
-		char c = scancode_map[scancode];
+		c = scancode_map[scancode];
 
 		return c;
 	}

@@ -95,6 +95,30 @@ void shell_start() {
 		// typing logic
  		char c = kb_getchar();
  		
+
+		if (c == KEY_NONE) {
+			continue;
+		}
+
+		if (c == KEY_UP) {
+			continue;
+		}
+
+		if (c == KEY_DOWN) {
+			continue;
+		}
+
+		if (c == KEY_RIGHT) {
+			cursor_x++;
+			i_buffer++;
+			continue;
+		}
+
+		if (c == KEY_RIGHT) {
+			cursor_x--;
+			i_buffer--;
+			continue;
+		}
     	
     	if (c == '\n') {
     		buffer[i_buffer] = '\0';
