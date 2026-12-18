@@ -1,0 +1,10 @@
+#ifndef COLOR_H
+#define COLOR_H
+
+#define BASIC  			MAKE_COLOR(WHITE, BLUE)
+#define ERROR  			MAKE_COLOR(RED, BLUE)
+#define PROMPT 			MAKE_COLOR(YELLOW, BLUE)
+#define INV_BASIC		MAKE_COLOR(BLUE, WHITE)
+#define INFO			MAKE_COLOR(LIGHT_GREEN, BLUE)
+
+#endif

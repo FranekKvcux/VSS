@@ -29,9 +29,7 @@ static inline uint8_t kb_inb(uint16_t port) {
 #define KEY_DOWN	'\x2'
 #define KEY_RIGHT	'\x3'
 #define KEY_LEFT	'\x4'
-
-int key_extended = 0;
-char c;
+#define KEY_ESC		'\x5'
 
 char kb_get_extendet(unsigned char scancode, int *extendet) {
 	if (scancode == 0x48) {				// UP
@@ -49,6 +47,10 @@ char kb_get_extendet(unsigned char scancode, int *extendet) {
 	else if (scancode == 0x4B) {		// LEFT
 		*extendet = 0;
 		return KEY_LEFT;
+	}
+	else if (scancode == 0x01) {
+		*extendet = 0;
+		return KEY_ESC;
 	} else {
 		*extendet = 0;
 		return KEY_NONE;
@@ -76,7 +78,7 @@ char kb_getchar() {
 		if (scancode & 0x80) continue;
 		if (scancode == 0) continue;
 
-		c = scancode_map[scancode];
+		char c = scancode_map[scancode];
 
 		return c;
 	}

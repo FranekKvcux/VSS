@@ -4,8 +4,9 @@
 #include "/home/franek/VSS/drivers/std/othstd.h"
 
 #include "/home/franek/VSS/programs/shell/shell.h"
+#include "/home/franek/VSS/programs/menu/menu.h"
 
 void kernel_main(void)
 {	
-	shell_start();
+	menu_start();
 }
