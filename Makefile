@@ -7,10 +7,21 @@ ISO_DIR = $(BUILD)/iso
 
 KERNEL = $(BUILD)/kernel.elf
 ISO = $(BUILD)/vss.iso
+BOOT_OBJECT = $(BUILD)/boot.o
+C_OBJECTS = \
+	$(BUILD)/kernel/kernel.o \
+	$(BUILD)/programs/menu/menu.o \
+	$(BUILD)/programs/shell/shell.o \
+	$(BUILD)/drivers/cpu/cpu.o \
+	$(BUILD)/drivers/keyboard/keyboard.o \
+	$(BUILD)/drivers/rtc/rtc.o \
+	$(BUILD)/drivers/std/othstd.o \
+	$(BUILD)/drivers/sys/sys.o \
+	$(BUILD)/drivers/vga/vga.o
 
 CFLAGS = -m32 -ffreestanding -fno-pie -fno-pic \
          -fno-stack-protector -fno-asynchronous-unwind-tables \
-         -fno-unwind-tables -O0
+         -fno-unwind-tables -O0 -MMD -MP
 
 LDFLAGS = -m elf_i386 -T linker.ld -nostdlib
 
@@ -24,11 +35,12 @@ $(BUILD):
 $(BUILD)/boot.o: kernel/boot.asm | $(BUILD)
 	$(ASM) -f elf32 $< -o $@
 
-$(BUILD)/kernel.o: kernel/kernel.c | $(BUILD)
+$(BUILD)/%.o: %.c | $(BUILD)
+	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(KERNEL): $(BUILD)/boot.o $(BUILD)/kernel.o linker.ld
-	$(LD) $(LDFLAGS) -o $@ $(BUILD)/boot.o $(BUILD)/kernel.o
+$(KERNEL): $(BOOT_OBJECT) $(C_OBJECTS) linker.ld
+	$(LD) $(LDFLAGS) -o $@ $(BOOT_OBJECT) $(C_OBJECTS)
 
 check: $(KERNEL)
 	grub-file --is-x86-multiboot $(KERNEL)
@@ -45,6 +57,4 @@ run: iso
 clean:
 	rm -rf $(BUILD)
 
-all:
-	make clean
-	make run
+-include $(C_OBJECTS:.o=.d)

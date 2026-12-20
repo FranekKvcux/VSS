@@ -1,4 +1,3 @@
-#include "/home/franek/VSS/drivers/std/stdint.h"
 #include "/home/franek/VSS/drivers/cpu/cpu.h"
 #include "/home/franek/VSS/drivers/vga/vga.h"
 #include "/home/franek/VSS/drivers/std/othstd.h"
@@ -6,8 +5,8 @@
 #include "/home/franek/VSS/drivers/sys/sys.h"
 #include "/home/franek/VSS/drivers/color.h"
 
-#include "/home/franek/VSS/programs/shell/shell.h"
-#include "/home/franek/VSS/programs/menu/menu.h"
+#include "../shell/shell.h"
+#include "../menu/menu.h"
 
 void shell_start() {
 	char freq_max[12];
