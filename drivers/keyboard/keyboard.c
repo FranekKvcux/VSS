@@ -4,27 +4,29 @@
 static int extendet = 0;
 
 char kb_get_extendet(unsigned char scancode, int *extendet) {
-    	if (scancode == 0x48) {				// UP
-		*extendet = 0;
+	*extendet = 0;
+    if (scancode == 0x48) {				// UP
 		return KEY_UP;
 	}
 	else if (scancode == 0x50) {		// DOWN
-		*extendet = 0;
 		return KEY_DOWN;
 	}
 	else if (scancode == 0x4D) {		// RIGHT
-		*extendet = 0;
 		return KEY_RIGHT;
 	}
 	else if (scancode == 0x4B) {		// LEFT
-		*extendet = 0;
 		return KEY_LEFT;
 	}
 	else if (scancode == 0x01) {
-		*extendet = 0;
 		return KEY_ESC;
-	} else {
-		*extendet = 0;
+	}
+	else if (scancode == 0x1D) {		// MakeRCTRL
+		return KEY_MRCTRL;
+	}
+	else if (scancode == 0x9D) {		// BrakeRCTRL
+		return KEY_BRCTRL; 
+	}
+	else {
 		return KEY_NONE;
 	}
 }
@@ -42,11 +44,20 @@ char kb_getchar() {
 
 		if (scancode == 0xE0) {
 			extendet = 1;
+			continue;
 		}
 		
 		if (scancode >= sizeof(scancode_map)) continue;
 		if (scancode & 0x80) continue;
 		if (scancode == 0) continue;
+
+		if (scancode == 0x1D) return KEY_MLCTRL;
+		if (scancode == 0x2A) return KEY_MLSHIFT;
+		if (scancode == 0x36) return KEY_MRSHIFT;
+
+		if (scancode == 0x9D) return KEY_BLCTRL;
+		if (scancode == 0xAA) return KEY_BLSHIFT;
+		if (scancode == 0xB6) return KEY_BRSHIFT;
 
 		char c = scancode_map[scancode];
 
