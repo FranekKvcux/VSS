@@ -1,6 +1,5 @@
 1. Add date and clock commands
 2. Add if date == 13.01 then it will say "Happy birthday Kvcux"
-3. Make a menu with some options like 'SHELL' 'HARDWARE INFO' 'DATE' ect. and it will be accsesable with Arrows (up and down), ENTER and ESC
 4. Make a HARDWARE INFO:
    - OS name & version
    - CPU name
