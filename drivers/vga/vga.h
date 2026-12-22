@@ -42,4 +42,6 @@ void vga_println(const char *str);
 
 void vga_println_color(const char *str, unsigned char color);
 
+void vga_log(const char *str, int flag);
+
 #endif

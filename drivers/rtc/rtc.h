@@ -25,10 +25,6 @@ typedef struct {
 	uint32_t year;
 } RTC_time;
 
-static uint8_t rtc_get_reg(uint8_t reg);
-
-static uint8_t rtc_bcd_to_bin(uint8_t value);
-
 void rtc_read(RTC_time *time);
 
 #endif

@@ -33,34 +33,38 @@ char kb_get_extendet(unsigned char scancode, int *extendet) {
 
 char kb_getchar() {
     while (1) {
-		unsigned char status = sys_inb(KEYBOARD_STATUS_PORT);
-		if (!(status & 0x01)) continue;
-	
-		unsigned char scancode = sys_inb(KEYBOARD_DATA_PORT);
-
-		if (extendet) {
-			return kb_get_extendet(scancode, &extendet);
-		}
-
-		if (scancode == 0xE0) {
-			extendet = 1;
-			continue;
-		}
-		
-		if (scancode >= sizeof(scancode_map)) continue;
-		if (scancode & 0x80) continue;
-		if (scancode == 0) continue;
-
-		if (scancode == 0x1D) return KEY_MLCTRL;
-		if (scancode == 0x2A) return KEY_MLSHIFT;
-		if (scancode == 0x36) return KEY_MRSHIFT;
-
-		if (scancode == 0x9D) return KEY_BLCTRL;
-		if (scancode == 0xAA) return KEY_BLSHIFT;
-		if (scancode == 0xB6) return KEY_BRSHIFT;
-
-		char c = scancode_map[scancode];
-
-		return c;
+		char c = kb_try_getchar();
+		if (c != KEY_NONE) return c;
 	}
+}
+
+char kb_try_getchar() {
+	unsigned char status = sys_inb(KEYBOARD_STATUS_PORT);
+	if (!(status & 0x01)) return KEY_NONE;
+
+	unsigned char scancode = sys_inb(KEYBOARD_DATA_PORT);
+
+	if (extendet) {
+		return kb_get_extendet(scancode, &extendet);
+	}
+
+	if (scancode == 0xE0) {
+		extendet = 1;
+		return KEY_NONE;
+	}
+
+	if (scancode == 0x01) return KEY_ESC;
+	if (scancode >= sizeof(scancode_map)) return KEY_NONE;
+	if (scancode & 0x80) return KEY_NONE;
+	if (scancode == 0) return KEY_NONE;
+
+	if (scancode == 0x1D) return KEY_MLCTRL;
+	if (scancode == 0x2A) return KEY_MLSHIFT;
+	if (scancode == 0x36) return KEY_MRSHIFT;
+
+	if (scancode == 0x9D) return KEY_BLCTRL;
+	if (scancode == 0xAA) return KEY_BLSHIFT;
+	if (scancode == 0xB6) return KEY_BRSHIFT;
+
+	return scancode_map[scancode];
 }

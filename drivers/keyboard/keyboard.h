@@ -32,5 +32,6 @@ static char scancode_map[] = {
 char kb_get_extendet(unsigned char scancode, int *extendet);
 
 char kb_getchar();
+char kb_try_getchar();
 
 #endif

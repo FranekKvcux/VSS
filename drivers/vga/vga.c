@@ -1,6 +1,8 @@
 #include "vga.h"
 
+#include "../rtc/rtc.h"
 #include "../color.h"
+#include "../std/othstd.h"
 
 int cursor_x = 0;
 int cursor_y = 0;
@@ -56,4 +58,83 @@ void vga_println(const char *str) {
 void vga_println_color(const char *str, unsigned char color) {
 	vga_print_color(str, color);
 	vga_putchar('\n', color);
+}
+
+void vga_log(const char *str, int flag) {
+	RTC_time rtc;
+
+	unsigned char color;
+	
+	if (flag == 0x0) {
+		color = MAKE_COLOR(WHITE, BG);
+	} else if (flag == 0x1) {
+		color = MAKE_COLOR(LIGHT_GREEN, BG);
+	} else if (flag == 0x2) {
+		color = MAKE_COLOR(YELLOW, BG);
+	} else if (flag == 0x3) {
+		color = MAKE_COLOR(RED, BG);
+	} else if (flag == 0x4) {
+		color = MAKE_COLOR(LIGHT_GRAY, BG);
+	} else {
+		color = MAKE_COLOR(WHITE, BG);
+	}
+
+	rtc_read(&rtc);
+	char second[4];
+	char minute[4];
+	char hour[4];
+	char day[4];
+	char month[4];
+	char year[5];
+
+	uint32_to_str(rtc.second, second);
+	uint32_to_str(rtc.minute, minute);
+	uint32_to_str(rtc.hour, hour);
+	uint32_to_str(rtc.day, day);
+	uint32_to_str(rtc.month, month);
+	uint32_to_str(rtc.year, year);
+	
+	vga_putchar('[', color);
+	vga_print_color(hour, color);
+	vga_putchar(':', color);
+	vga_print_color(minute, color);
+	vga_putchar(':', color);
+	vga_print_color(second, color);
+
+	vga_putchar(' ', color);
+
+	vga_print_color(day, color);
+	vga_putchar('.', color);
+	vga_print_color(month, color);
+	vga_putchar('.', color);
+	vga_print_color(year, color);
+	vga_putchar(']', color);
+
+	vga_putchar(' ', color);
+	vga_putchar('[', color);
+
+	/* 
+	FLAGS:
+	 - 0x0 - INFO		(white)
+	 - 0x1 - SUCCESS	(green)
+	 - 0x2 - WARN		(yellow)
+	 - 0x3 - ERROR		(red)
+	 - 0x4 - DEBUG		(grey)
+	*/
+	if (flag == 0x0) {
+		vga_print_color("INFO", color);
+	} else if (flag == 0x1) {
+		vga_print_color("SUCCESS", color);
+	} else if (flag == 0x2) {
+		vga_print_color("WARN", color);
+	} else if (flag == 0x3) {
+		vga_print_color("ERROR", color);
+	} else if (flag == 0x4) {
+		vga_print_color("DEBUG", color);
+	}
+
+	vga_putchar(']', color);
+	vga_putchar(' ', color);
+	
+	vga_println_color(str, color);
 }

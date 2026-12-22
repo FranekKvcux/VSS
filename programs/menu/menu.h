@@ -1,7 +1,7 @@
 #ifndef MENU_H
 #define MENU_H
 
-#define COUNT_OPTIONS	3
+void menu_print_settings();
 
 void menu_print_hardware();
 

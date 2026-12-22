@@ -19,7 +19,7 @@ void shell_start() {
 	uint32_to_str(freq.base_mhz, freq_base);
 	uint32_to_str(freq.bus_mhz, freq_bus);
 
-	char prompt[9] = "VSS >>> ";
+	char prompt[3] = "$ ";
 	
 	vga_clear(BASIC);
 
@@ -27,33 +27,18 @@ void shell_start() {
 	
 	char buffer[256];
 
-	int new_line_terminal = 1;
+	int new_line_terminal = 0;
 	long unsigned int i_buffer = 0;
+
+	vga_print_color(prompt, PROMPT);
 	
     while (1) {
 		// terminal (command line) logic
     	if (new_line_terminal) {
 			// hello (debug)
 			if (mstrncmp(buffer, "hello", 5)) {
-				vga_print_color("\nHello World!", BASIC);
-			
-			// cpuinfo
-			} else if (mstrncmp(buffer, "cpuinfo", 7)) {
-				vga_print_color("\n CPU Company:      ", BASIC);
-				vga_println_color(cpu_vendor(), INFO);
-	
-				vga_print_color(" Max clock speed:  ", BASIC);
-				vga_print_color(freq_max, INFO);
-				vga_println_color(" mHz", INFO);
-
-				vga_print_color(" Base clock speed: ", BASIC);
-				vga_print_color(freq_base, INFO);
-				vga_println_color(" mHz", INFO);
-
-				vga_print_color(" Bus clock speed:  ", BASIC);
-				vga_print_color(freq_bus, INFO);
-				vga_print_color(" mHz", INFO);
-			
+				vga_println_color("\nHello World!", BASIC);
+						
 			// shutdown
 			} else if (mstrncmp(buffer, "shutdown", 8)) {
 				vga_println_color("Shutting down VSS...", BASIC);
@@ -74,14 +59,15 @@ void shell_start() {
 				
 			// when user only presses enter ('\n')
 			} else if (mstrcmp(buffer, "")) {
-				// empty
+				vga_putchar('\n', BASIC);
+				vga_log("Nothing was entered", 0x2);
 
 			// error handler
 			} else {
-				vga_print_color("\nERROR: Unknown command", ERROR);
+				vga_putchar('\n', BASIC);
+				vga_log("Unknown command", 0x2);
 			}
 
-			vga_putchar('\n', PROMPT);
 			vga_print_color(prompt, PROMPT);
 			new_line_terminal = 0;
 			i_buffer = 0;
