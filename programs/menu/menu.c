@@ -119,6 +119,11 @@ void menu_print_hardware() {
 	vga_print_color(OS_NAME, BASIC);
 	vga_putchar(' ', BASIC);
 	vga_println_color(OS_VERSION, BASIC);
+
+	vga_print_color("SHELL > ", INFO);
+	vga_print_color(SHELL_NAME, BASIC);
+	vga_putchar(' ', BASIC);
+	vga_println_color(SHELL_VERSION, BASIC);
 	
 	vga_print_color("CPU Company Name > ", INFO);
 	vga_println_color(cpu_vendor(), BASIC);
