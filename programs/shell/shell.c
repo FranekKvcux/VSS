@@ -41,8 +41,9 @@ void shell_start() {
 						
 			// shutdown
 			} else if (mstrncmp(buffer, "shutdown", 8)) {
-				vga_println_color("Shutting down VSS...", BASIC);
-				sys_poweroff();
+				vga_println_color("Thank you for using VSS", BASIC);
+				vga_println_color("You can now safely poweroff your computer.", BASIC);
+				sys_shutdown();
 			
 			// clear
 			} else if (mstrncmp(buffer, "clear", 5)) {
@@ -52,10 +53,14 @@ void shell_start() {
 				i_buffer = 0;
 				mmemset(buffer, 0, sizeof(buffer));
 				continue;
+
+			// exit
 			} else if (mstrncmp(buffer, "exit", 4)) {
 				vga_clear(BASIC);
 				menu_start();
 				return;
+
+			
 				
 			// when user only presses enter ('\n')
 			} else if (mstrcmp(buffer, "")) {

@@ -261,7 +261,7 @@ void menu_start() {
 		menu_if_selected_print(1, "HARDWARE", selected);
 		menu_if_selected_print(2, "TIME", selected);
 		menu_if_selected_print(3, "SETTINGS", selected);
-		menu_if_selected_print(4, "POWEROFF", selected);
+		menu_if_selected_print(4, "SHUTDOWN", selected);
 
 		c = kb_getchar();
 		
@@ -296,8 +296,10 @@ void menu_start() {
 				continue;
 			}
 			
-			if (selected == COUNT_OPTIONS) {		// POWEROFF
-				sys_poweroff();
+			if (selected == COUNT_OPTIONS) {		// SHUTDOWN
+				vga_println_color("Thank you for using VSS", BASIC);
+				vga_println_color("You can now safely poweroff your computer.", BASIC);
+				sys_shutdown();
 			}
 		}
 	}

@@ -2,13 +2,11 @@
 
 #include "/home/franek/VSS/drivers/std/stdint.h"
 
-void sys_poweroff() {
-    asm volatile(
-		"outw %0, %1"
-		:
-		: "a"((uint16_t)0x2000),
-		  "Nd"((uint16_t)0x604)
-	);	
+void sys_shutdown() {
+    asm volatile("cli");
+	for (;;) {
+		asm volatile("hlt");
+	}
 }
 
 void sys_outb(uint16_t port, uint8_t value) {
