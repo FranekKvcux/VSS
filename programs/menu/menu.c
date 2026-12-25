@@ -1,17 +1,16 @@
 #include "../menu/menu.h"
 #include "../shell/shell.h"
 
-#include "/home/franek/VSS/drivers/vga/vga.h"
-#include "/home/franek/VSS/drivers/cpu/cpu.h"
-#include "/home/franek/VSS/drivers/std/othstd.h"
-#include "/home/franek/VSS/drivers/keyboard/keyboard.h"
-#include "/home/franek/VSS/drivers/sys/sys.h"
-#include "/home/franek/VSS/drivers/rtc/rtc.h"
-#include "/home/franek/VSS/drivers/std/othstd.h"
-#include "/home/franek/VSS/drivers/color.h"
+#include "../../drivers/vga/vga.h"
+#include "../../drivers/cpu/cpu.h"
+#include "../../lib/std/othstd.h"
+#include "../../drivers/keyboard/keyboard.h"
+#include "../../lib/sys/sys.h"
+#include "../../drivers/rtc/rtc.h"
+#include "../../drivers/color.h"
 
-#include "/home/franek/VSS/info.h"
-#include "/home/franek/VSS/settings.h"
+#include "../../info.h"
+#include "../../settings.h"
 
 #define COUNT_OPTIONS	4
 

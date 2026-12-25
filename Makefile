@@ -15,9 +15,9 @@ C_OBJECTS = \
 	$(BUILD)/drivers/cpu/cpu.o \
 	$(BUILD)/drivers/keyboard/keyboard.o \
 	$(BUILD)/drivers/rtc/rtc.o \
-	$(BUILD)/drivers/std/othstd.o \
-	$(BUILD)/drivers/sys/sys.o \
-	$(BUILD)/drivers/vga/vga.o
+	$(BUILD)/drivers/vga/vga.o \
+	$(BUILD)/lib/std/othstd.o \
+	$(BUILD)/lib/sys/sys.o
 
 CFLAGS = -m32 -ffreestanding -fno-pie -fno-pic \
          -fno-stack-protector -fno-asynchronous-unwind-tables \

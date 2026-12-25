@@ -1,6 +1,6 @@
 #include "rtc.h"
 
-#include "../sys/sys.h"
+#include "../../lib/sys/sys.h"
 
 static uint8_t rtc_get_reg(uint8_t reg) {
     sys_outb(RTC_INDEX, reg);

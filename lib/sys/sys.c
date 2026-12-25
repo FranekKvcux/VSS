@@ -1,6 +1,6 @@
 #include "sys.h"
 
-#include "/home/franek/VSS/drivers/std/stdint.h"
+#include "../std/stdint.h"
 
 void sys_shutdown() {
     asm volatile("cli");

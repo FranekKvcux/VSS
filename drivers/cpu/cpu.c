@@ -1,4 +1,4 @@
-#include "/home/franek/VSS/drivers/std/stdint.h"
+#include "../../lib/std/stdint.h"
 #include "cpu.h"
 
 void cpuid(

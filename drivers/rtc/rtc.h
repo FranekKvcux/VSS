@@ -1,7 +1,7 @@
 #ifndef RTC_H
 #define RTC_H
 
-#include "../std/stdint.h"
+#include "../../lib/std/stdint.h"
 
 #define RTC_INDEX 0x70
 #define RTC_DATA  0x71

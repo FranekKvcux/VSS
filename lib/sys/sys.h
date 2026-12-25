@@ -3,7 +3,7 @@
 
 #include "../std/stdint.h"
 
-void sys_poweroff();
+void sys_shutdown();
 
 void sys_outb(uint16_t port, uint8_t value);
 

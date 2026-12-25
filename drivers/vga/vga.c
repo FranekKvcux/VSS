@@ -2,7 +2,7 @@
 
 #include "../rtc/rtc.h"
 #include "../color.h"
-#include "../std/othstd.h"
+#include "../../lib/std/othstd.h"
 
 int cursor_x = 0;
 int cursor_y = 0;

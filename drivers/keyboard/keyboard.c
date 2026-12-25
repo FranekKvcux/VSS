@@ -1,5 +1,5 @@
 #include "keyboard.h"
-#include "../sys/sys.h"
+#include "../../lib/sys/sys.h"
 
 static int extendet = 0;
 

@@ -1,7 +1,7 @@
 #ifndef CPU_H
 #define CPU_H
 
-#include "../std/stdint.h"
+#include "../../lib/std/stdint.h"
 
 void cpuid(
 	uint32_t code,

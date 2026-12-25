@@ -1,7 +1,7 @@
 #ifndef COLOR_H
 #define COLOR_H
 
-#include "/home/franek/VSS/drivers/vga/vga.h"
+#include "vga/vga.h"
 
 #define BG				BLACK
 #define INV_BG			WHITE
