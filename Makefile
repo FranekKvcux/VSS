@@ -9,9 +9,12 @@ KERNEL = $(BUILD)/kernel.elf
 ISO = $(BUILD)/vss.iso
 BOOT_OBJECT = $(BUILD)/boot.o
 C_OBJECTS = \
+	$(BUILD)/arch/x86/io.o \
+	$(BUILD)/config/settings.o \
 	$(BUILD)/kernel/kernel.o \
 	$(BUILD)/programs/menu/menu.o \
 	$(BUILD)/programs/shell/shell.o \
+	$(BUILD)/programs/shell/commands.o \
 	$(BUILD)/drivers/cpu/cpu.o \
 	$(BUILD)/drivers/keyboard/keyboard.o \
 	$(BUILD)/drivers/rtc/rtc.o \

@@ -1,5 +1,5 @@
 #include "keyboard.h"
-#include "../../lib/sys/sys.h"
+#include "../../arch/x86/io.h"
 
 static int extendet = 0;
 
@@ -39,10 +39,10 @@ char kb_getchar() {
 }
 
 char kb_try_getchar() {
-	unsigned char status = sys_inb(KEYBOARD_STATUS_PORT);
+	unsigned char status = inb(KEYBOARD_STATUS_PORT);
 	if (!(status & 0x01)) return KEY_NONE;
 
-	unsigned char scancode = sys_inb(KEYBOARD_DATA_PORT);
+	unsigned char scancode = inb(KEYBOARD_DATA_PORT);
 
 	if (extendet) {
 		return kb_get_extendet(scancode, &extendet);

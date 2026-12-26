@@ -10,6 +10,8 @@
 #define KEY_RIGHT	'\x3'
 #define KEY_LEFT	'\x4'
 #define KEY_ESC		'\x5'
+#define KEY_ENTER	'\n'
+#define KEY_BACKSPACE	'\b'
 
 #define KEY_MLCTRL	'\x6'
 #define KEY_MRCTRL	'\x7'
@@ -22,8 +24,8 @@
 #define KEY_BRSHIFT	'\xD'
 
 static char scancode_map[] = {
-    0,   0,  '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', '\b',
-    '\t','q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '[', ']', '\n',
+    0,   0,  '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', KEY_BACKSPACE,
+    '\t','q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '[', ']', KEY_ENTER,
     0,   'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', '\'', '`',
     0,   '\\','z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '/', 0,
     0, 0,  ' '

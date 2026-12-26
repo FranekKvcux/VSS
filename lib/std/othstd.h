@@ -3,9 +3,9 @@
 
 #include "stdint.h"
 
-int mstrcmp(char *s1, char *s2);
+int mstrcmp(const char *s1, const char *s2);
 
-int mstrncmp(char *s1, char *s2, int n);
+int mstrncmp(const char *s1, const char *s2, int n);
 
 void mmemset(char *buffer, char c, int size);
 

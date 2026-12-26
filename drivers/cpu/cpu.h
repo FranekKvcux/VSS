@@ -19,6 +19,8 @@ typedef struct {
 
 char* cpu_vendor();
 
+char *cpu_name();
+
 CpuFrequency cpu_frequency();
 
 #endif

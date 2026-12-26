@@ -2,11 +2,16 @@
 #include "../../drivers/vga/vga.h"
 #include "../../lib/std/othstd.h"
 #include "../../drivers/keyboard/keyboard.h"
-#include "../../lib/sys/sys.h"
 #include "../../drivers/color.h"
+#include "commands.h"
 
 #include "../shell/shell.h"
 #include "../menu/menu.h"
+
+char buffer[256];
+char prompt[3] = "$ ";
+int new_line_terminal = 0;
+unsigned long i_buffer = 0;
 
 void shell_start() {
 	char freq_max[12];
@@ -18,17 +23,10 @@ void shell_start() {
 	uint32_to_str(freq.max_mhz, freq_max);
 	uint32_to_str(freq.base_mhz, freq_base);
 	uint32_to_str(freq.bus_mhz, freq_bus);
-
-	char prompt[3] = "$ ";
 	
 	vga_clear(BASIC);
 
 	vga_print_color("Welcome to VSS!\n", BASIC);
-	
-	char buffer[256];
-
-	int new_line_terminal = 0;
-	long unsigned int i_buffer = 0;
 
 	vga_print_color(prompt, PROMPT);
 	
@@ -36,31 +34,23 @@ void shell_start() {
 		// terminal (command line) logic
     	if (new_line_terminal) {
 			// hello (debug)
-			if (mstrncmp(buffer, "hello", 5)) {
-				vga_println_color("\nHello World!", BASIC);
+			if (mstrcmp(buffer, "hello")) {
+				cmd_hello();
 						
 			// shutdown
-			} else if (mstrncmp(buffer, "shutdown", 8)) {
-				vga_println_color("Thank you for using VSS", BASIC);
-				vga_println_color("You can now safely poweroff your computer.", BASIC);
-				sys_shutdown();
+			} else if (mstrcmp(buffer, "shutdown")) {
+				cmd_shutdown();
 			
 			// clear
-			} else if (mstrncmp(buffer, "clear", 5)) {
-				vga_clear(BASIC);
-				vga_print_color(prompt, PROMPT);
-				new_line_terminal = 0;
-				i_buffer = 0;
-				mmemset(buffer, 0, sizeof(buffer));
+			} else if (mstrcmp(buffer, "clear")) {
+				cmd_clear();
 				continue;
 
 			// exit
-			} else if (mstrncmp(buffer, "exit", 4)) {
+			} else if (mstrcmp(buffer, "exit")) {
 				vga_clear(BASIC);
 				menu_start();
 				return;
-
-			
 				
 			// when user only presses enter ('\n')
 			} else if (mstrcmp(buffer, "")) {
@@ -81,12 +71,8 @@ void shell_start() {
 
 		// typing logic
  		char c = kb_getchar();
- 		
 
-		if (c == KEY_NONE) {
-			continue;
-		}
-
+		/*
 		if (c == KEY_UP) {
 			continue;
 		}
@@ -102,21 +88,60 @@ void shell_start() {
 		if (c == KEY_LEFT) {
 			continue;
 		}
+
+		if (c == KEY_MRCTRL) {
+			continue;
+		}
+
+		if (c == KEY_MLSHIFT) {
+			continue;
+		}
+
+		if (c == KEY_MRSHIFT) {
+			continue;
+		}
+
+		if (c == KEY_MLCTRL) {
+			continue;
+		}
+
+		if (c == KEY_BLSHIFT) {
+			continue;
+		}
+
+		if (c == KEY_BRSHIFT) {
+			continue;
+		}
+
+		if (c == KEY_BLCTRL) {
+			continue;
+		}
+
+		if (c == KEY_BRCTRL) {
+			continue;
+		}
+		*/
+
+		if (c == KEY_ESC) {
+			vga_clear(BASIC);
+			menu_start();
+			return;
+		}
     	
-    	if (c == '\n') {
+    	if (c == KEY_ENTER) {
     		buffer[i_buffer] = '\0';
     		new_line_terminal = 1;
     		continue;
     	} 
 
-    	if (c == '\b') {
+    	if (c == KEY_BACKSPACE) {
     		if (i_buffer > 0) {
     			i_buffer--;
     			buffer[i_buffer] = '\0';
 
     			if (cursor_x == 0) {
-    				cursor_x = VGA_WIDTH;
-    				cursor_y = cursor_y ? VGA_HEIGHT - 1 : cursor_y - 1;
+    				cursor_x = VGA_WIDTH - 1;
+    				cursor_y = cursor_y ? cursor_y - 1 : 0;
     			} else {
     				cursor_x--;
     			}

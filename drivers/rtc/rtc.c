@@ -1,10 +1,9 @@
 #include "rtc.h"
-
-#include "../../lib/sys/sys.h"
+#include "../../arch/x86/io.h"
 
 static uint8_t rtc_get_reg(uint8_t reg) {
-    sys_outb(RTC_INDEX, reg);
-	return sys_inb(RTC_DATA);
+    outb (RTC_INDEX, reg);
+	return inb(RTC_DATA);
 }
 
 static uint8_t rtc_bcd_to_bin(uint8_t value) {

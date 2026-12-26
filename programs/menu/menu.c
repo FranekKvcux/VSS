@@ -9,8 +9,8 @@
 #include "../../drivers/rtc/rtc.h"
 #include "../../drivers/color.h"
 
-#include "../../info.h"
-#include "../../settings.h"
+#include "../../config/info.h"
+#include "../../config/settings.h"
 
 #define COUNT_OPTIONS	4
 
@@ -124,18 +124,8 @@ void menu_print_hardware() {
 	vga_putchar(' ', BASIC);
 	vga_println_color(SHELL_VERSION, BASIC);
 	
-	vga_print_color("CPU Company Name > ", INFO);
-	vga_println_color(cpu_vendor(), BASIC);
-
-	vga_print_color("Base clock speed > ", INFO);
-	vga_print_color(freq_base, BASIC);
-	vga_println_color(" mHz", BASIC);
-	
-	
-	vga_print_color("Max clock speed > ", INFO);
-	vga_print_color(freq_max, BASIC);
-	vga_println_color(" mHz", BASIC);
-
+	vga_print_color("CPU Name > ", INFO);
+	vga_println_color(cpu_name(), BASIC);
 
 	vga_print_color("\n[ESC]", INFO);
 	vga_println_color(" Return", BASIC);
@@ -296,7 +286,7 @@ void menu_start() {
 			}
 			
 			if (selected == COUNT_OPTIONS) {		// SHUTDOWN
-				vga_println_color("Thank you for using VSS", BASIC);
+				vga_println_color("\nThank you for using VSS", BASIC);
 				vga_println_color("You can now safely poweroff your computer.", BASIC);
 				sys_shutdown();
 			}
