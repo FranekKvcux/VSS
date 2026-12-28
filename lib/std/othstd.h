@@ -1,13 +1,7 @@
 #ifndef OTHSTD_H
 #define OTHSTD_H
 
-#include "stdint.h"
-
-int mstrcmp(const char *s1, const char *s2);
-
-int mstrncmp(const char *s1, const char *s2, int n);
-
-void mmemset(char *buffer, char c, int size);
+#include <stdint.h>
 
 void uint8_to_str(uint8_t num, char *buf);
 void uint16_to_str(uint16_t num, char *buf);

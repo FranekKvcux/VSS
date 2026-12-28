@@ -1,6 +1,8 @@
 #ifndef KEYBOARD_H
 #define KEYBOARD_H
 
+#include <stdbool.h>
+
 #define KEYBOARD_DATA_PORT 0x60
 #define KEYBOARD_STATUS_PORT 0x64
 
@@ -22,6 +24,17 @@
 #define KEY_BRCTRL	'\xB'
 #define KEY_BLSHIFT	'\xC'
 #define KEY_BRSHIFT	'\xD'
+
+extern int extendet;
+
+extern bool rshift_pressed;
+extern bool lshift_pressed;
+
+extern bool rctrl_pressed;
+extern bool lctrl_pressed;
+
+extern char scancode_map[58];
+extern char scancode_shift_map[58];
 
 void kb_init();
 

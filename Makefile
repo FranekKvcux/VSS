@@ -22,7 +22,10 @@ C_OBJECTS = \
 	$(BUILD)/lib/std/othstd.o \
 	$(BUILD)/lib/sys/sys.o \
 	$(BUILD)/lib/std/string.o \
-	$(BUILD)/lib/std/stdio.o
+	$(BUILD)/lib/std/stdio.o \
+	$(BUILD)/drivers/cpu/interrupts/interrupts.o \
+	$(BUILD)/drivers/cpu/interrupts/idt.o \
+	$(BUILD)/drivers/cpu/interrupts/isr.o 
 
 CFLAGS = -m32 -ffreestanding -fno-pie -fno-pic \
          -fno-stack-protector -fno-asynchronous-unwind-tables \
@@ -57,9 +60,10 @@ iso: $(KERNEL) check
 	grub-mkrescue -o $(ISO) $(ISO_DIR)
 
 run: iso
-	qemu-system-i386 -cdrom $(ISO) -m 32M
+	@qemu-system-i386 -cdrom $(ISO) -m 32M
 
 clean:
-	rm -rf $(BUILD)
+	@rm -rf $(BUILD)
+	@echo "Removed build folder"
 
 -include $(C_OBJECTS:.o=.d)

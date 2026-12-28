@@ -1,11 +1,5 @@
 #include "othstd.h"
 
-void mmemset(char *buffer, char c, int size) {
-    for (int i = 0; i != size; i++) {
-		buffer[i] = c;
-	}
-}
-
 void uint8_to_str(uint8_t num, char *buf) {
     char temp[3];
     int i = 0;

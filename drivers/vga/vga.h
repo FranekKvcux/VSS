@@ -26,25 +26,32 @@
 #define YELLOW        0xE
 #define WHITE         0xF
 
+extern unsigned char color;
+
 extern int cursor_x;
 extern int cursor_y;
 extern unsigned short *VGA;
 
+#define BASIC		MAKE_COLOR(WHITE, BLACK)
+#define INV_BASIC	MAKE_COLOR(BLACK, WHITE)
+#define INFO		MAKE_COLOR(LIGHT_GREEN, BLACK)
+#define PROMPT      MAKE_COLOR(LIGHT_MAGENTA, BLACK)
+
 void vga_init();
 
-void vga_putchar_at(char c, int x, int y, unsigned char color);
+void vga_setcolor(unsigned char clr);
 
-void vga_clear(unsigned char color);
+#define setcolor(clr) vga_setcolor(clr)
 
-void vga_putchar(char c, unsigned char color);
+void vga_putchar_at(char c, int x, int y);
 
-void vga_print_color(const char *str, unsigned char color);
+void vga_clear();
+
+void vga_putchar(char c);
 
 void vga_print(const char *str);
 
 void vga_println(const char *str);
-
-void vga_println_color(const char *str, unsigned char color);
 
 void vga_log(const char *str, int flag);
 

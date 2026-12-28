@@ -2,27 +2,32 @@
 
 #include "../../arch/x86/io.h"
 #include "../rtc/rtc.h"
-#include "../color.h"
 #include "../../lib/std/othstd.h"
 
 int cursor_x;
 int cursor_y;
 unsigned short *VGA;
+unsigned char color;
 
 void vga_init() {
 	cursor_x = 0;
 	cursor_y = 0;
+	color = MAKE_COLOR(WHITE, BLACK);
 	VGA = (unsigned short *)VGA_ADDRES;
 	for (int i = 0; i < VGA_HEIGHT * VGA_WIDTH; i++) {
-		VGA[i] = (unsigned short)(' ') | ((unsigned char) BASIC << 8);
+		VGA[i] = (unsigned short)(' ') | ((unsigned char) color << 8);
 	}
 }
 
-void vga_putchar_at(char c, int x, int y, unsigned char color) {
+void vga_setcolor(unsigned char clr) {
+	color = clr;
+}
+
+void vga_putchar_at(char c, int x, int y) {
 	VGA[y * VGA_WIDTH + x] = (unsigned char)c | ((unsigned char)color << 8);
 }
 
-void vga_clear(unsigned char color) {
+void vga_clear() {
 	unsigned short blank = (unsigned short)(' ') | ((unsigned char)color << 8);
 	for (int i = 0; i < VGA_HEIGHT * VGA_WIDTH; i++) {
 		VGA[i] = blank;
@@ -31,12 +36,12 @@ void vga_clear(unsigned char color) {
 	cursor_y = 0;
 }
 
-void vga_putchar(char c, unsigned char color) {
+void vga_putchar(char c) {
     if (c == '\n') {
 		cursor_x = 0;
 		cursor_y++;
 	} else {
-		vga_putchar_at(c, cursor_x, cursor_y, color);
+		vga_putchar_at(c, cursor_x, cursor_y);
 		cursor_x++;
 		if (cursor_x >= VGA_WIDTH) {
 			cursor_x = 0;
@@ -49,43 +54,34 @@ void vga_putchar(char c, unsigned char color) {
 	}
 }
 
-void vga_print_color(const char *str, unsigned char color) {
-    for (int i = 0; str[i] != '\0'; i++) {
-		vga_putchar(str[i], color);
-	}
-}
-
 void vga_print(const char *str) {
-    vga_print_color(str, BASIC);
+    for (int i = 0; str[i] != '\0'; i++) {
+		vga_putchar(str[i]);
+	}
 }
 
 void vga_println(const char *str) {
 	vga_print(str);
-	vga_putchar('\n', BASIC);
+	vga_putchar('\n');
 }
 
-void vga_println_color(const char *str, unsigned char color) {
-	vga_print_color(str, color);
-	vga_putchar('\n', color);
-}
 
 void vga_log(const char *str, int flag) {
 	RTC_time rtc;
-
-	unsigned char color;
 	
+	unsigned char clr;
 	if (flag == 0x0) {
-		color = MAKE_COLOR(WHITE, BG);
+		clr = MAKE_COLOR(WHITE, color >> 4);
 	} else if (flag == 0x1) {
-		color = MAKE_COLOR(LIGHT_GREEN, BG);
+		clr = MAKE_COLOR(LIGHT_GREEN, color >> 4);
 	} else if (flag == 0x2) {
-		color = MAKE_COLOR(YELLOW, BG);
+		clr = MAKE_COLOR(YELLOW, color >> 4);
 	} else if (flag == 0x3) {
-		color = MAKE_COLOR(RED, BG);
+		clr = MAKE_COLOR(RED, color >> 4);
 	} else if (flag == 0x4) {
-		color = MAKE_COLOR(LIGHT_GRAY, BG);
+		clr = MAKE_COLOR(LIGHT_GRAY, color >> 4);
 	} else {
-		color = MAKE_COLOR(WHITE, BG);
+		clr = MAKE_COLOR(WHITE, color >> 4);
 	}
 
 	rtc_read(&rtc);
@@ -103,24 +99,26 @@ void vga_log(const char *str, int flag) {
 	uint32_to_str(rtc.month, month);
 	uint32_to_str(rtc.year, year);
 	
-	vga_putchar('[', color);
-	vga_print_color(hour, color);
-	vga_putchar(':', color);
-	vga_print_color(minute, color);
-	vga_putchar(':', color);
-	vga_print_color(second, color);
+	vga_setcolor(clr);
 
-	vga_putchar(' ', color);
+	vga_putchar('[');
+	vga_print(hour);
+	vga_putchar(':');
+	vga_print(minute);
+	vga_putchar(':');
+	vga_print(second);
 
-	vga_print_color(day, color);
-	vga_putchar('.', color);
-	vga_print_color(month, color);
-	vga_putchar('.', color);
-	vga_print_color(year, color);
-	vga_putchar(']', color);
+	vga_putchar(' ');
 
-	vga_putchar(' ', color);
-	vga_putchar('[', color);
+	vga_print(day);
+	vga_putchar('.');
+	vga_print(month);
+	vga_putchar('.');
+	vga_print(year);
+	vga_putchar(']');
+
+	vga_putchar(' ');
+	vga_putchar('[');
 
 	/* 
 	FLAGS:
@@ -131,21 +129,21 @@ void vga_log(const char *str, int flag) {
 	 - 0x4 - DEBUG		(grey)
 	*/
 	if (flag == 0x0) {
-		vga_print_color("INFO", color);
+		vga_print("INFO");
 	} else if (flag == 0x1) {
-		vga_print_color("SUCCESS", color);
+		vga_print("SUCCESS");
 	} else if (flag == 0x2) {
-		vga_print_color("WARN", color);
+		vga_print("WARN");
 	} else if (flag == 0x3) {
-		vga_print_color("ERROR", color);
+		vga_print("ERROR");
 	} else if (flag == 0x4) {
-		vga_print_color("DEBUG", color);
+		vga_print("DEBUG");
 	}
 
-	vga_putchar(']', color);
-	vga_putchar(' ', color);
+	vga_putchar(']');
+	vga_putchar(' ');
 	
-	vga_println_color(str, color);
+	vga_println(str);
 }
 
 void vga_cursor_enable(uint8_t cursor_start, uint8_t cursor_end) {

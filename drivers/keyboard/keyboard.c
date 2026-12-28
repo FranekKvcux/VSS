@@ -1,14 +1,16 @@
 #include "keyboard.h"
 #include "../../arch/x86/io.h"
-#include <stdbool.h>
 
-static int extendet;
+int extendet;
 
-static bool rshift_pressed;
-static bool lshift_pressed;
+bool rshift_pressed;
+bool lshift_pressed;
 
-static char scancode_map[58];
-static char scancode_shift_map[58];
+bool rctrl_pressed;
+bool lctrl_pressed;
+
+char scancode_map[58];
+char scancode_shift_map[58];
 
 void kb_init() {
 	const char initial_scancode_map[] = {
@@ -34,6 +36,9 @@ void kb_init() {
 	rshift_pressed = false;
 	lshift_pressed = false;
 
+	rctrl_pressed = false;
+	lctrl_pressed = false;
+
 	extendet = 0;
 }
 
@@ -55,10 +60,12 @@ char kb_get_extendet(unsigned char scancode, int *extendet) {
 		return KEY_ESC;
 	}
 	else if (scancode == 0x1D) {		// MakeRCTRL
-		return KEY_MRCTRL;
+		rctrl_pressed = true;
+		return KEY_NONE;
 	}
 	else if (scancode == 0x9D) {		// BrakeRCTRL
-		return KEY_BRCTRL; 
+		rctrl_pressed = false;
+		return KEY_NONE; 
 	}
 	else {
 		return KEY_NONE;
@@ -87,28 +94,36 @@ char kb_try_getchar() {
 		return KEY_NONE;
 	}
 
-	if (scancode == 0xAA) {
+	if (scancode == 0xAA) {		// BRAKE LEFT SHIFT
 		lshift_pressed = false;
 		return KEY_NONE;
 	}
-	if (scancode == 0x2A) {
+	if (scancode == 0x2A) {		// MAKE LEFT SHIFT
 		lshift_pressed = true;
 		return KEY_NONE;
 	}
-	if (scancode == 0xB6) {
+
+	if (scancode == 0xB6) {		// BRAKE RIGHT SHIFT
 		rshift_pressed = false;
 		return KEY_NONE;
 	}
-	if (scancode == 0x36) {
+	if (scancode == 0x36) {		// MAKE RIGHT SHIFT
 		rshift_pressed = true;
 		return KEY_NONE;
 	}
 
+	if (scancode == 0x1D) {		// MAKE LEFT CTRL
+		lctrl_pressed = true;
+		return KEY_NONE;
+	}
+	if (scancode == 0x9D) {		// BRAKE LEFT CTRL
+		lctrl_pressed = false;
+		return KEY_NONE;
+	}
+
+
 	if (scancode == 0x01) return KEY_ESC;
 	if (scancode == 0) return KEY_NONE;
-
-	if (scancode == 0x1D) return KEY_MLCTRL;
-	if (scancode == 0x9D) return KEY_BLCTRL;
 
 	if (scancode & 0x80) return KEY_NONE;
 	if (scancode >= sizeof(scancode_map)) return KEY_NONE;

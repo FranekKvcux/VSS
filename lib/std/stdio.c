@@ -1,10 +1,9 @@
 #include "stdio.h"
 #include "string.h"
-#include "../../drivers/color.h"
 #include "../../drivers/vga/vga.h"
 #include <stdarg.h>
 
-void print_uint(uint32_t num, int base, int upper) {
+static void print_uint(uint32_t num, int base, int upper) {
     char buffer[32];
     int i = 0;
     const char *digits = "0123456789ABCDEF";
@@ -17,7 +16,7 @@ void print_uint(uint32_t num, int base, int upper) {
     }
 
     if (num == 0) {
-        vga_putchar('0', BASIC);
+        vga_putchar('0');
         return;
     }
 
@@ -28,13 +27,13 @@ void print_uint(uint32_t num, int base, int upper) {
 
     while (i > 0) {
         i--;
-        vga_putchar(buffer[i], BASIC);
+        vga_putchar(buffer[i]);
     }
 }
 
-void print_int(int32_t num) {
+static void print_int(int32_t num) {
     if (num < 0) {
-        vga_putchar('-', BASIC);
+        vga_putchar('-');
         print_uint((uint32_t)(-(num - 1)) + 1, 10, 0);
     } else {
         print_uint((uint32_t)num, 10, 0);
@@ -50,12 +49,12 @@ void printf(const char* str, ...) {
         if (percent_format) {
             switch (str[i]) {
                 case '%': {
-                    vga_putchar('%', BASIC);
+                    vga_putchar('%');
                     break;
                 }
                 case 'c': {
                     char c = (char)va_arg(args, int);
-                    vga_putchar(c, BASIC);
+                    vga_putchar(c);
                     break;
                 }
                 case 'u': {
@@ -75,7 +74,7 @@ void printf(const char* str, ...) {
                 }
                 case 's': {
                     char *str = (char *)va_arg(args, char *);
-                    vga_print_color(str, BASIC);
+                    vga_print(str);
                     break;
                 }
                 case 'o': {
@@ -94,8 +93,8 @@ void printf(const char* str, ...) {
                     break;
                 }
                 default: {
-                    vga_putchar('%', BASIC);
-                    vga_putchar(str[i], BASIC);
+                    vga_putchar('%');
+                    vga_putchar(str[i]);
                     break;
                 }
             }
@@ -109,7 +108,7 @@ void printf(const char* str, ...) {
             i++;
             continue;
         }
-        vga_putchar(str[i], BASIC);
+        vga_putchar(str[i]);
         i++;
     }
     va_end(args);

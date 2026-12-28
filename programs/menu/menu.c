@@ -7,7 +7,8 @@
 #include "../../drivers/keyboard/keyboard.h"
 #include "../../lib/sys/sys.h"
 #include "../../drivers/rtc/rtc.h"
-#include "../../drivers/color.h"
+#include "../../lib/std/stdio.h"
+#include "../../lib/std/string.h"
 
 #include "../../config/info.h"
 #include "../../config/settings.h"
@@ -15,8 +16,9 @@
 #define COUNT_OPTIONS	4
 
 static void menu_print_two_digits(uint32_t value) {
-	vga_putchar('0' + value / 10, BASIC);
-	vga_putchar('0' + value % 10, BASIC);
+	vga_setcolor(BASIC);
+	vga_putchar('0' + value / 10);
+	vga_putchar('0' + value % 10);
 }
 
 static uint32_t menu_days_in_month(uint32_t year, uint32_t month) {
@@ -69,7 +71,7 @@ static void menu_draw_time(RTC_time *rtc) {
 		}
 	}
 
-	if (mstrncmp(time_format, "12h", 3)) {
+	if (strncmp(time_format, "12h", 3)) {
 		if (hour >= 12) {
 			period = " PM";
 			if (hour > 12) {
@@ -84,53 +86,51 @@ static void menu_draw_time(RTC_time *rtc) {
 	}
 
 	uint32_to_str(year_value, year);
-	vga_clear(BASIC);
+	vga_setcolor(BASIC);
+	vga_clear();
 
 	menu_print_two_digits(hour);
-	vga_putchar(':', BASIC);
+	vga_putchar(':');
 	menu_print_two_digits(rtc->minute);
-	vga_putchar(':', BASIC);
+	vga_putchar(':');
 	menu_print_two_digits(rtc->second);
-	vga_println_color(period, BASIC);
+	vga_println(period);
 
 	menu_print_two_digits(day);
-	vga_putchar('.', BASIC);
+	vga_putchar('.');
 	menu_print_two_digits(month);
-	vga_putchar('.', BASIC);
-	vga_println_color(year, BASIC);
+	vga_putchar('.');
+	vga_println(year);
 
-	vga_print_color("\n[ESC]", INFO);
-	vga_println_color(" Return", BASIC);
+	vga_setcolor(INFO);
+	vga_print("\n[ESC]");
+	vga_setcolor(BASIC);
+	vga_println(" Return");
 }
 
-void menu_print_hardware() {
-	char freq_max[12];
-	char freq_base[12]; 
+void menu_print_hardware() {	
+	vga_setcolor(BASIC);
+	vga_clear();
+
+	vga_setcolor(INFO);
+	printf("OS > ");
+	vga_setcolor(BASIC);
+	printf("%s %s %s\n", OS_NAME, OS_VERSION, OS_ARCH);
+
+	vga_setcolor(INFO);
+	printf("SHELL > ");
+	vga_setcolor(BASIC);
+	printf("%s %s\n", SHELL_NAME, SHELL_VERSION);
 	
-	CpuFrequency freq = cpu_frequency();
+	vga_setcolor(INFO);
+	vga_print("CPU Name > ");
+	vga_setcolor(BASIC);
+	printf("%s\n", cpu_name());
 
-	uint32_to_str(freq.max_mhz, freq_max);
-	uint32_to_str(freq.base_mhz, freq_base);	
-
-	vga_clear(BASIC);
-
-	vga_print_color("OS > ", INFO);
-	vga_print_color(OS_NAME, BASIC);
-	vga_putchar(' ', BASIC);
-	vga_print_color(OS_VERSION, BASIC);
-	vga_putchar(' ', BASIC);
-	vga_println_color(OS_ARCH, BASIC);
-
-	vga_print_color("SHELL > ", INFO);
-	vga_print_color(SHELL_NAME, BASIC);
-	vga_putchar(' ', BASIC);
-	vga_println_color(SHELL_VERSION, BASIC);
-	
-	vga_print_color("CPU Name > ", INFO);
-	vga_println_color(cpu_name(), BASIC);
-
-	vga_print_color("\n[ESC]", INFO);
-	vga_println_color(" Return", BASIC);
+	vga_setcolor(INFO);
+	printf("\n[ESC]");
+	vga_setcolor(BASIC);
+	printf(" Return\n");
 
 	while (1) {
 		if (kb_try_getchar() == KEY_ESC) return;
@@ -169,31 +169,25 @@ void menu_print_settings() {
 	while (1) {
 		vga_clear(BASIC);
 		if (settings_selected == 0) {
-			vga_print_color("> Time Format          [", INV_BASIC);
-			vga_print_color(time_format, INV_BASIC);
-			vga_println_color("]", INV_BASIC);
+			vga_setcolor(INV_BASIC);
+			printf("> Time Format          [%s]\n", time_format);
 		} else {
-			vga_print_color("  Time Format          [", BASIC);
-			vga_print_color(time_format, BASIC);
-			vga_println_color("]", BASIC);
+			vga_setcolor(BASIC);
+			printf("  Time Format          [%s]\n", time_format);
 		}
 
 		if (settings_selected == 1) {
-			char utc_buf[5];
-			int8_to_str(time_utc_offset, utc_buf);
-			vga_print_color("> Time UTC offset      [", INV_BASIC);
-			vga_print_color(utc_buf, INV_BASIC);
-			vga_println_color("]", INV_BASIC);
+			vga_setcolor(INV_BASIC);
+			printf("> Time UTC offset      [%d]\n", time_utc_offset);
 		} else {
-			char utc_buf[5];
-			int8_to_str(time_utc_offset, utc_buf);
-			vga_print_color("  Time UTC offset      [", BASIC);
-			vga_print_color(utc_buf, BASIC);
-			vga_println_color("]", BASIC);
+			vga_setcolor(BASIC);
+			printf("  Time UTC offset      [%d]\n", time_utc_offset);
 		}
 
-		vga_print_color("\n[ESC]", INFO);
-		vga_println_color(" Return", BASIC);
+		vga_setcolor(INFO);
+		printf("\n[ESC]");
+		vga_setcolor(BASIC);
+		printf(" Return\n");
 
 		char c = kb_getchar();
 		if (c == KEY_UP) {
@@ -208,7 +202,7 @@ void menu_print_settings() {
 		}
 		if (settings_selected == 0) {
 			if (c == KEY_RIGHT || c == KEY_LEFT) {
-				if (mstrncmp(time_format, "24h", 3)) {
+				if (strncmp(time_format, "24h", 3)) {
 					time_format = "12h";
 				} else {
 					time_format = "24h";
@@ -229,11 +223,11 @@ void menu_print_settings() {
 
 void menu_if_selected_print(unsigned int n, char *str, unsigned int selected) {
 	if (selected == n) {
-		vga_print_color("> ", INV_BASIC);
-		vga_println_color(str, INV_BASIC);
+		vga_setcolor(INV_BASIC);
+		printf("> %s\n", str);
 	} else {
-		vga_print_color("  ", BASIC);
-		vga_println_color(str, BASIC);
+		vga_setcolor(BASIC);
+		printf("  %s\n", str);
 	}
 }
 
@@ -243,11 +237,13 @@ void menu_start() {
 	char c = 0;
 	
 	vga_cursor_disable();
-	vga_clear(BASIC);
+	vga_setcolor(BASIC);
+	vga_clear();
 	while (1) {
-		vga_clear(BASIC);
+		vga_setcolor(BASIC);
+		vga_clear();
 
-		vga_println_color("VSS - Very Simple System", BASIC);
+		printf("VSS - Very Simple System\n");
 		
 		menu_if_selected_print(0, "SHELL", selected);
 		menu_if_selected_print(1, "HARDWARE", selected);
@@ -289,8 +285,9 @@ void menu_start() {
 			}
 			
 			if (selected == COUNT_OPTIONS) {		// SHUTDOWN
-				vga_println_color("\nThank you for using VSS", BASIC);
-				vga_println_color("You can now safely poweroff your computer.", BASIC);
+				vga_setcolor(BASIC);
+				printf("\nThank you for using VSS\n");
+				printf("You can now safely poweroff your computer.\n");
 				sys_shutdown();
 			}
 		}
