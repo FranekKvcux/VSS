@@ -2,5 +2,3 @@
    - GPU name
    - RAM capacity    & usage
    - storage capacity & usage
-
-5. fix hex in printf
