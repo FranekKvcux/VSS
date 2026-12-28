@@ -1,7 +1,7 @@
 #ifndef SETTINGS_H
 #define SETTINGS_H
 
-#include "../lib/std/stdint.h"
+#include <stdint.h>
 
 extern char *time_format;
 extern int8_t time_utc_offset;

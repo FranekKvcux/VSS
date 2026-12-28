@@ -1,19 +1,28 @@
 #include "vga.h"
 
+#include "../../arch/x86/io.h"
 #include "../rtc/rtc.h"
 #include "../color.h"
 #include "../../lib/std/othstd.h"
 
-int cursor_x = 0;
-int cursor_y = 0;
+int cursor_x;
+int cursor_y;
+unsigned short *VGA;
+
+void vga_init() {
+	cursor_x = 0;
+	cursor_y = 0;
+	VGA = (unsigned short *)VGA_ADDRES;
+	for (int i = 0; i < VGA_HEIGHT * VGA_WIDTH; i++) {
+		VGA[i] = (unsigned short)(' ') | ((unsigned char) BASIC << 8);
+	}
+}
 
 void vga_putchar_at(char c, int x, int y, unsigned char color) {
-    unsigned short *VGA = (unsigned short *)VGA_ADDRES;	
 	VGA[y * VGA_WIDTH + x] = (unsigned char)c | ((unsigned char)color << 8);
 }
 
 void vga_clear(unsigned char color) {
-    unsigned short *VGA = (unsigned short *)VGA_ADDRES;
 	unsigned short blank = (unsigned short)(' ') | ((unsigned char)color << 8);
 	for (int i = 0; i < VGA_HEIGHT * VGA_WIDTH; i++) {
 		VGA[i] = blank;
@@ -137,4 +146,26 @@ void vga_log(const char *str, int flag) {
 	vga_putchar(' ', color);
 	
 	vga_println_color(str, color);
+}
+
+void vga_cursor_enable(uint8_t cursor_start, uint8_t cursor_end) {
+	outb(0x3D4, 0x0A);
+	outb(0x3D5, (inb(0x3D5) & 0xC0) | (cursor_start & 0x1F));
+
+	outb(0x3D4, 0x0B);
+	outb(0x3D5, (inb(0x3D5) & 0xE0) | (cursor_end & 0x1F));
+}
+
+void vga_cursor_disable(void) {
+	outb(0x3D4, 0x0A);
+	outb(0x3D5, inb(0x3D5) | 0x20);
+}
+
+void vga_cursor_update(int x, int y) {
+	uint16_t pos = y * VGA_WIDTH + x;
+
+    outb(0x3D4, 0x0F);
+    outb(0x3D5, (uint8_t)(pos & 0xFF));
+    outb(0x3D4, 0x0E);
+    outb(0x3D5, (uint8_t)((pos >> 8) & 0xFF));
 }

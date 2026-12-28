@@ -1,7 +1,6 @@
 4. Make a HARDWARE INFO:
-   - OS name & version
-   - CPU name
    - GPU name
    - RAM capacity    & usage
    - storage capacity & usage
-5. Fix a new line backspace problem.
+
+5. fix hex in printf

@@ -1,4 +1,4 @@
-#include "../../lib/std/stdint.h"
+#include <stdint.h>
 #include "cpu.h"
 
 static void cpu_copy_register(char *dst, uint32_t value) {

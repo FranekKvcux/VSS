@@ -117,7 +117,9 @@ void menu_print_hardware() {
 	vga_print_color("OS > ", INFO);
 	vga_print_color(OS_NAME, BASIC);
 	vga_putchar(' ', BASIC);
-	vga_println_color(OS_VERSION, BASIC);
+	vga_print_color(OS_VERSION, BASIC);
+	vga_putchar(' ', BASIC);
+	vga_println_color(OS_ARCH, BASIC);
 
 	vga_print_color("SHELL > ", INFO);
 	vga_print_color(SHELL_NAME, BASIC);
@@ -240,6 +242,7 @@ void menu_start() {
 
 	char c = 0;
 	
+	vga_cursor_disable();
 	vga_clear(BASIC);
 	while (1) {
 		vga_clear(BASIC);

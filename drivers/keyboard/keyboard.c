@@ -1,20 +1,54 @@
 #include "keyboard.h"
 #include "../../arch/x86/io.h"
+#include <stdbool.h>
 
-static int extendet = 0;
+static int extendet;
+
+static bool rshift_pressed;
+static bool lshift_pressed;
+
+static char scancode_map[58];
+static char scancode_shift_map[58];
+
+void kb_init() {
+	const char initial_scancode_map[] = {
+		0,   0,  '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', KEY_BACKSPACE,
+		'\t','q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '[', ']', KEY_ENTER,
+		0,   'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', '\'', '`',
+		0,   '\\','z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '/', 0,
+		0, 0,  ' '
+	};
+	const char initial_scancode_shift_map[] = {
+		0,   0,  '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '_', '+', KEY_BACKSPACE,
+		'\t','Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '{', '}', KEY_ENTER,
+		0,   'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ':', '\"', '~',
+		0,   '|','Z', 'X', 'C', 'V', 'B', 'N', 'M', '<', '>', '?', 0,
+		0, 0,  ' '
+	};
+
+	for (int i = 0; i < sizeof(scancode_map); i++) {
+		scancode_map[i] = initial_scancode_map[i];
+		scancode_shift_map[i] = initial_scancode_shift_map[i];
+	}
+
+	rshift_pressed = false;
+	lshift_pressed = false;
+
+	extendet = 0;
+}
 
 char kb_get_extendet(unsigned char scancode, int *extendet) {
 	*extendet = 0;
-    if (scancode == 0x48) {				// UP
+    if (scancode == 0x48) {
 		return KEY_UP;
 	}
-	else if (scancode == 0x50) {		// DOWN
+	else if (scancode == 0x50) {
 		return KEY_DOWN;
 	}
-	else if (scancode == 0x4D) {		// RIGHT
+	else if (scancode == 0x4D) {
 		return KEY_RIGHT;
 	}
-	else if (scancode == 0x4B) {		// LEFT
+	else if (scancode == 0x4B) {
 		return KEY_LEFT;
 	}
 	else if (scancode == 0x01) {
@@ -53,18 +87,33 @@ char kb_try_getchar() {
 		return KEY_NONE;
 	}
 
+	if (scancode == 0xAA) {
+		lshift_pressed = false;
+		return KEY_NONE;
+	}
+	if (scancode == 0x2A) {
+		lshift_pressed = true;
+		return KEY_NONE;
+	}
+	if (scancode == 0xB6) {
+		rshift_pressed = false;
+		return KEY_NONE;
+	}
+	if (scancode == 0x36) {
+		rshift_pressed = true;
+		return KEY_NONE;
+	}
+
 	if (scancode == 0x01) return KEY_ESC;
-	if (scancode >= sizeof(scancode_map)) return KEY_NONE;
-	if (scancode & 0x80) return KEY_NONE;
 	if (scancode == 0) return KEY_NONE;
 
 	if (scancode == 0x1D) return KEY_MLCTRL;
-	if (scancode == 0x2A) return KEY_MLSHIFT;
-	if (scancode == 0x36) return KEY_MRSHIFT;
-
 	if (scancode == 0x9D) return KEY_BLCTRL;
-	if (scancode == 0xAA) return KEY_BLSHIFT;
-	if (scancode == 0xB6) return KEY_BRSHIFT;
 
-	return scancode_map[scancode];
+	if (scancode & 0x80) return KEY_NONE;
+	if (scancode >= sizeof(scancode_map)) return KEY_NONE;
+
+	return (lshift_pressed || rshift_pressed)
+		? scancode_shift_map[scancode]
+		: scancode_map[scancode];
 }

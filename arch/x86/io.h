@@ -1,7 +1,7 @@
 #ifndef IO_H
 #define IO_H
 
-#include "../../lib/std/stdint.h"
+#include <stdint.h>
 
 uint8_t inb(uint16_t port);
 

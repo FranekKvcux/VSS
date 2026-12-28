@@ -20,7 +20,9 @@ C_OBJECTS = \
 	$(BUILD)/drivers/rtc/rtc.o \
 	$(BUILD)/drivers/vga/vga.o \
 	$(BUILD)/lib/std/othstd.o \
-	$(BUILD)/lib/sys/sys.o
+	$(BUILD)/lib/sys/sys.o \
+	$(BUILD)/lib/std/string.o \
+	$(BUILD)/lib/std/stdio.o
 
 CFLAGS = -m32 -ffreestanding -fno-pie -fno-pic \
          -fno-stack-protector -fno-asynchronous-unwind-tables \

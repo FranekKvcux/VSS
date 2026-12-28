@@ -1,7 +1,5 @@
 #include "sys.h"
 
-#include "../std/stdint.h"
-
 void sys_shutdown() {
     asm volatile("cli");
 	for (;;) {

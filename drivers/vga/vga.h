@@ -1,6 +1,8 @@
 #ifndef VGA_H
 #define VGA_H
 
+#include <stdint.h>
+
 #define VGA_ADDRES 0xB8000
 #define VGA_HEIGHT 25
 #define VGA_WIDTH 80
@@ -26,7 +28,9 @@
 
 extern int cursor_x;
 extern int cursor_y;
+extern unsigned short *VGA;
 
+void vga_init();
 
 void vga_putchar_at(char c, int x, int y, unsigned char color);
 
@@ -43,5 +47,11 @@ void vga_println(const char *str);
 void vga_println_color(const char *str, unsigned char color);
 
 void vga_log(const char *str, int flag);
+
+void vga_cursor_enable(uint8_t cursor_start, uint8_t cursor_end);
+
+void vga_cursor_disable(void);
+
+void vga_cursor_update(int x, int y);
 
 #endif

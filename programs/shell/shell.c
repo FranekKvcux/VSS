@@ -1,8 +1,10 @@
 #include "../../drivers/cpu/cpu.h"
 #include "../../drivers/vga/vga.h"
+#include "../../lib/std/string.h"
 #include "../../lib/std/othstd.h"
 #include "../../drivers/keyboard/keyboard.h"
 #include "../../drivers/color.h"
+#include "../../lib/std/stdio.h"
 #include "commands.h"
 
 #include "../shell/shell.h"
@@ -29,6 +31,7 @@ void shell_start() {
 	vga_print_color("Welcome to VSS!\n", BASIC);
 
 	vga_print_color(prompt, PROMPT);
+	vga_cursor_enable(14, 15);
 	
     while (1) {
 		// terminal (command line) logic
@@ -39,6 +42,7 @@ void shell_start() {
 						
 			// shutdown
 			} else if (mstrcmp(buffer, "shutdown")) {
+				vga_cursor_disable();
 				cmd_shutdown();
 			
 			// clear
@@ -50,7 +54,14 @@ void shell_start() {
 			} else if (mstrcmp(buffer, "exit")) {
 				vga_clear(BASIC);
 				menu_start();
-				return;
+				break;
+			
+			} else if (mstrcmp(buffer, "iotest")) {
+				char c = 'h';
+				uint32_t u = 3122;
+				int32_t d  = -2134;
+				char *s = "Hello!";
+				printf("\nSTR=%s   CHAR=%c   UINT=%u   INT=%d   HEXx=%X   HEXX=%x\n", s, c, u, d, u, u);
 				
 			// when user only presses enter ('\n')
 			} else if (mstrcmp(buffer, "")) {
@@ -70,62 +81,13 @@ void shell_start() {
 		}
 
 		// typing logic
+		vga_cursor_update(cursor_x, cursor_y);
  		char c = kb_getchar();
-
-		/*
-		if (c == KEY_UP) {
-			continue;
-		}
-
-		if (c == KEY_DOWN) {
-			continue;
-		}
-
-		if (c == KEY_RIGHT) {
-			continue;
-		}
-
-		if (c == KEY_LEFT) {
-			continue;
-		}
-
-		if (c == KEY_MRCTRL) {
-			continue;
-		}
-
-		if (c == KEY_MLSHIFT) {
-			continue;
-		}
-
-		if (c == KEY_MRSHIFT) {
-			continue;
-		}
-
-		if (c == KEY_MLCTRL) {
-			continue;
-		}
-
-		if (c == KEY_BLSHIFT) {
-			continue;
-		}
-
-		if (c == KEY_BRSHIFT) {
-			continue;
-		}
-
-		if (c == KEY_BLCTRL) {
-			continue;
-		}
-
-		if (c == KEY_BRCTRL) {
-			continue;
-		}
-		*/
 
 		if (c == KEY_ESC) {
 			vga_clear(BASIC);
 			menu_start();
-			return;
+			break;
 		}
     	
     	if (c == KEY_ENTER) {
@@ -145,8 +107,6 @@ void shell_start() {
     			} else {
     				cursor_x--;
     			}
-
-    			vga_putchar_at(' ', cursor_x, cursor_y, BASIC);
     		}
     		continue;
     	}
@@ -158,4 +118,6 @@ void shell_start() {
     	buffer[i_buffer++] = c;
     	vga_putchar(c, BASIC);
     }
+	vga_cursor_disable();
+	return;
 }
