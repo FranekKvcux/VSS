@@ -58,9 +58,5 @@ void kernel_main(void) {
 	kb_init();
 	printf("\nKeyboard initialized..\n");
 
-	for (;;) {
-		asm volatile("hlt");
-	}
-
 	menu_start();
 }
