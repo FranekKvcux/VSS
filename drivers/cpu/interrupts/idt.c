@@ -4,6 +4,8 @@
 idt_table_t idt;
 idtr_t idtr;
 
+extern void isr0(void);
+
 void idt_set_gate(uint8_t _vector, uint32_t _handler, uint16_t _selector, uint8_t _type_attr) {
     idt_entry_t *entry = &idt.table[_vector];
     entry->offset_high = _handler >> 16;

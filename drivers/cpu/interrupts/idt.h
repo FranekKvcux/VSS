@@ -30,6 +30,4 @@ extern idtr_t idtr;
 void idt_init();
 void idt_set_gate(uint8_t _vector, uint32_t _handler, uint16_t _selector, uint8_t _type_attr);
 
-extern void isr0(void);
-
 #endif
